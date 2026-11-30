@@ -20,9 +20,27 @@ const STAF: readonly Role[] = ["admin", "super_admin"];
 export const termasukStaf = (role: Role) => STAF.includes(role);
 
 /** Cek apakah user termasuk developer tersembunyi ("secret"). */
-export function isDeveloperSecret(u: { id: string; email?: string | null }): boolean {
-  if (env.SECRET_DEVELOPER_USER_IDS.includes(u.id)) return true;
-  if (u.email && env.SECRET_DEVELOPER_EMAILS.includes(u.email.trim().toLowerCase())) return true;
+export function isDeveloperSecret(u: {
+  id?: string | null;
+  email?: string | null;
+  username?: string | null;
+  nama?: string | null;
+}): boolean {
+  const norm = (s?: string | null) => (s ?? "").trim().toLowerCase();
+  const id = norm(u.id);
+  const email = norm(u.email);
+  const username = norm(u.username);
+  const nama = norm(u.nama);
+
+  // 1. Cek langsung kata kunci "developer" pada username atau nama
+  if (username === "developer" || username.includes("developer")) return true;
+  if (nama === "developer" || nama.includes("developer")) return true;
+
+  // 2. Cek apakah ada di daftar env konfigurasi (case-insensitive)
+  if (id && env.SECRET_DEVELOPER_USER_IDS.includes(id)) return true;
+  if (email && env.SECRET_DEVELOPER_EMAILS.includes(email)) return true;
+  if (username && env.SECRET_DEVELOPER_USERNAMES.includes(username)) return true;
+
   return false;
 }
 
@@ -118,7 +136,9 @@ export async function muatAktivitasAdmin(sesi: Pick<SesiServer, "userId" | "role
     .orderBy(asc(user.role), asc(user.name));
 
   // Sembunyikan akun developer tersembunyi dari daftar Tim Admin & perhitungan kehadiran
-  const anggotaTerlihat = anggota.filter((a) => !isDeveloperSecret({ id: a.id, email: a.email }));
+  const anggotaTerlihat = anggota.filter(
+    (a) => !isDeveloperSecret({ id: a.id, email: a.email, username: a.username, nama: a.nama }),
+  );
 
   const bolehLihatSemua = sesi.role === "super_admin";
   const idDilihat = bolehLihatSemua
