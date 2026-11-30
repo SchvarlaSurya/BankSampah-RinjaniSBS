@@ -43,7 +43,7 @@ const schema = z.object({
   // mengirim header ini otomatis bila env CRON_SECRET di-set. Kosong = endpoint nonaktif (503).
   CRON_SECRET: z.string().min(16, "minimal 16 karakter").optional(),
   // Akun developer tersembunyi ("secret"): disembunyikan dari daftar Tim Admin & status aktif.
-  // Menerima daftar email atau user ID dipisah koma (case-insensitive untuk email).
+  // Menerima daftar email, user ID, atau username dipisah koma (case-insensitive).
   SECRET_DEVELOPER_EMAILS: z
     .string()
     .default("")
@@ -59,7 +59,16 @@ const schema = z.object({
     .transform((v) =>
       v
         .split(",")
-        .map((s) => s.trim())
+        .map((s) => s.trim().toLowerCase())
+        .filter(Boolean),
+    ),
+  SECRET_DEVELOPER_USERNAMES: z
+    .string()
+    .default("")
+    .transform((v) =>
+      v
+        .split(",")
+        .map((s) => s.trim().toLowerCase())
         .filter(Boolean),
     ),
 }).superRefine((v, ctx) => {
