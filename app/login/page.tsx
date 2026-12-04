@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { actions } from "@/lib/api/actions";
 import { ROUTES, ERROR_MESSAGES } from "@/contract";
-import { Lock, User, ArrowRight, Loader2 } from "lucide-react";
+import { Lock, User, ArrowRight, Loader2, MapPin } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, inputClass } from "@/components/ui/field";
 import { Alert } from "@/components/ui/feedback";
@@ -67,60 +67,66 @@ export default function LoginPage() {
         {/* Background Foto Gunung Rinjani dengan overlay lembut & tidak mencolok */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-cover bg-center bg-no-repeat opacity-20 mix-blend-luminosity scale-105"
+          className="pointer-events-none absolute inset-0 bg-cover bg-center bg-no-repeat opacity-15 mix-blend-luminosity scale-105"
           style={{ backgroundImage: "url('/rinjani-bg.webp')" }}
         />
-        {/* Gradien pelapis agar kontras teks tetap optimal dan nyaman dipandang */}
+        {/* Pelapis hijau tua agar kontras teks tetap optimal dan bersih */}
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-brand-deep/95 via-brand-deep/85 to-brand-deep"
+          className="pointer-events-none absolute inset-0 bg-brand-deep/85"
         />
 
-        <div className="relative z-10 px-6 pt-8 pb-14 sm:px-10 sm:pt-12 sm:pb-20 lg:px-14 lg:pt-14">
+        <div className="relative z-10 px-6 pt-8 pb-20 sm:px-10 sm:pt-12 sm:pb-24 lg:px-14 lg:pt-14 lg:pb-12">
           <div className="flex items-center gap-4 sm:gap-5">
             <div className="shrink-0">
-              <LogoSbs varian="badge" className="w-20 sm:w-24 lg:w-28 shadow-md" priority />
+              <LogoSbs varian="badge" className="w-16 sm:w-20 lg:w-24 shadow-md" priority />
             </div>
             <div>
-              <p className="text-xs font-semibold tracking-[0.2em] text-white/80 uppercase">Bank Sampah Unit</p>
+              <p className="text-[0.6875rem] font-semibold tracking-[0.22em] text-accent-warm uppercase sm:text-xs">
+                Bank Sampah Unit
+              </p>
               <p className="font-display text-2xl leading-none font-bold tracking-wide uppercase sm:text-3xl lg:text-4xl text-white">
                 SBS Rinjani
+              </p>
+              <p className="mt-1.5 inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-0.5 text-xs font-medium text-white/90 ring-1 ring-white/15">
+                <MapPin className="size-3 text-accent-warm" aria-hidden="true" />
+                <span>Layanan Warga RT 01–13</span>
               </p>
             </div>
           </div>
 
-          <h1 className="mt-8 max-w-md font-display text-4xl leading-[1] font-extrabold tracking-tight uppercase sm:mt-12 sm:text-5xl lg:mt-20 lg:text-6xl drop-shadow-xs">
+          <h1 className="mt-8 max-w-md font-display text-4xl leading-[1.02] font-extrabold tracking-tight uppercase sm:mt-10 sm:text-5xl lg:mt-16 lg:text-6xl">
             Sampah terpilah, <br className="hidden sm:inline" />
             <span className="text-accent-warm">saldo tercatat.</span>
           </h1>
-          <p className="mt-4 max-w-sm text-sm leading-relaxed text-white/85 sm:mt-5 sm:text-base">
-            Setiap setoran ditimbang, difoto, dan dicatat. Nasabah bisa melihat saldo dan riwayatnya kapan saja.
+          <p className="mt-4 max-w-md text-sm leading-relaxed text-white/85 sm:text-base">
+            Setiap setoran warga RT 01–13 ditimbang, dicatat transparan, dan saldo tabungan sampah dapat dipantau kapan saja.
           </p>
         </div>
 
-        {/* Motif atap/gunung dari logo sebagai pemisah bagian. */}
+        {/* Motif atap/gunung dari logo sebagai pemisah bagian yang halus di mobile & tablet */}
         <svg
           aria-hidden="true"
-          viewBox="0 0 600 120"
+          viewBox="0 0 1200 120"
           preserveAspectRatio="none"
-          className="absolute inset-x-0 bottom-0 h-16 w-full text-canvas lg:hidden"
+          className="pointer-events-none absolute inset-x-0 bottom-0 h-10 w-full text-canvas sm:h-14 lg:hidden"
         >
-          <path d="M0 120 L0 92 L230 18 L262 44 L330 0 L600 92 L600 120 Z" fill="currentColor" />
+          <path d="M0 120 L0 88 L420 28 L520 52 L680 12 L1200 88 L1200 120 Z" fill="currentColor" />
         </svg>
         <svg
           aria-hidden="true"
-          viewBox="0 0 600 220"
+          viewBox="0 0 600 200"
           className="hidden w-full text-white/10 lg:block"
         >
-          <path d="M0 220 L230 70 L262 104 L330 30 L600 220 Z" fill="currentColor" />
-          <path d="M0 220 L230 70 L262 104 L330 30 L600 220" fill="none" stroke="currentColor" strokeWidth="2" />
+          <path d="M0 200 L230 65 L262 96 L330 28 L600 200 Z" fill="currentColor" />
+          <path d="M0 200 L230 65 L262 96 L330 28 L600 200" fill="none" stroke="currentColor" strokeWidth="2" />
         </svg>
       </section>
 
       {/* Form masuk */}
-      <section className="flex flex-1 items-start justify-center px-4 pb-12 sm:px-6 lg:items-center lg:py-12">
-        <div className="-mt-6 w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-sm sm:p-8 lg:mt-0">
-          <div className="mb-6 space-y-1.5">
+      <section className="relative z-20 flex flex-1 items-start justify-center px-4 pb-12 sm:px-6 lg:items-center lg:py-12">
+        <div className="-mt-8 w-full max-w-md rounded-2xl border border-line bg-surface p-6 shadow-card sm:-mt-10 sm:p-8 lg:mt-0">
+          <div className="mb-6 space-y-1.5 border-l-4 border-brand pl-3.5">
             <h2 className="text-2xl font-bold tracking-tight text-ink">Masuk ke akun</h2>
             <p className="text-sm text-ink-muted">Gunakan ID / Username dan password yang diberikan petugas bank sampah.</p>
           </div>
@@ -193,9 +199,36 @@ export default function LoginPage() {
             </div>
           </form>
 
-          <p className="mt-6 border-t border-line pt-4 text-xs leading-relaxed text-ink-muted">
-            Lupa password? Hubungi petugas atau pengurus bank sampah untuk mendapatkan password sementara akun Anda.
-          </p>
+          <div className="mt-6 space-y-3 border-t border-line pt-4">
+            <p className="text-xs leading-relaxed text-ink-muted">
+              Lupa password? Hubungi petugas atau pengurus bank sampah untuk mendapatkan password sementara akun Anda.
+            </p>
+            <div className="flex items-center justify-between gap-2 text-xs">
+              <span className="text-ink-subtle">Ikuti informasi kegiatan kami:</span>
+              <a
+                href="https://www.instagram.com/bsusbsrinjani/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1.5 font-medium text-brand hover:text-brand-deep hover:underline"
+              >
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="size-3.5"
+                  aria-hidden="true"
+                >
+                  <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+                  <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+                  <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+                </svg>
+                <span>@bsusbsrinjani</span>
+              </a>
+            </div>
+          </div>
         </div>
       </section>
     </div>
