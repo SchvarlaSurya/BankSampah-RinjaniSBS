@@ -2,6 +2,7 @@
 
 import { useState, useRef } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { actions } from "@/lib/api/actions";
 import { type NasabahRingkas, formatRupiah, ERROR_MESSAGES } from "@/contract";
 import { ArrowLeft, Loader2, Wallet } from "lucide-react";
@@ -21,6 +22,8 @@ export function TarikForm({
   nasabah: NasabahRingkas;
 }) {
 
+  const router = useRouter();
+
   // Idempotency UUID created once per form open
   const clientRequestIdRef = useRef<string>(
     typeof crypto !== "undefined" && crypto.randomUUID
@@ -28,6 +31,7 @@ export function TarikForm({
       : "00000000-0000-4000-8000-000000000000"
   );
 
+  const [saldoSaatIni, setSaldoSaatIni] = useState<number>(nasabah.saldo);
   const [jumlah, setJumlah] = useState<string>("");
   const [catatan, setCatatan] = useState("");
 
@@ -39,13 +43,27 @@ export function TarikForm({
     duplikat: boolean;
   } | null>(null);
 
+  function parseNominalRupiah(raw: string): number | null {
+    // Hapus pemisah ribuan titik/spasi (format Indonesia: 200.000 -> 200000)
+    const bersih = raw.trim().replace(/[\s.]/g, "");
+    if (!/^\d+$/.test(bersih)) return null;
+    const nilai = Number(bersih);
+    if (!Number.isSafeInteger(nilai) || nilai <= 0) return null;
+    return nilai;
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (loading) return;
 
-    const valJumlah = parseInt(jumlah, 10);
-    if (isNaN(valJumlah) || valJumlah <= 0) {
-      setErrorMessage("Masukkan jumlah penarikan yang valid (minimal Rp1).");
+    const valJumlah = parseNominalRupiah(jumlah);
+    if (valJumlah === null) {
+      setErrorMessage("Masukkan jumlah penarikan yang valid (bilangan bulat minimal Rp1).");
+      return;
+    }
+
+    if (valJumlah > saldoSaatIni) {
+      setErrorMessage(ERROR_MESSAGES.SALDO_TIDAK_CUKUP);
       return;
     }
 
@@ -67,10 +85,12 @@ export function TarikForm({
         }
         setErrorMessage(res.message || ERROR_MESSAGES[res.code]);
       } else {
+        setSaldoSaatIni(res.data.saldoBaru);
         setSuccessData({
           saldoBaru: res.data.saldoBaru,
           duplikat: res.data.duplikat,
         });
+        router.refresh();
       }
     } catch {
       setErrorMessage(ERROR_MESSAGES.SERVER_ERROR);
@@ -141,7 +161,7 @@ export function TarikForm({
             <Wallet className="size-4" aria-hidden="true" />
             Saldo saat ini
           </span>
-          <span className="text-xl font-semibold text-ink tabular-nums">{formatRupiah(nasabah.saldo)}</span>
+          <span className="text-xl font-semibold text-ink tabular-nums">{formatRupiah(saldoSaatIni)}</span>
         </Card>
       )}
 
@@ -149,7 +169,7 @@ export function TarikForm({
         <Alert tone="danger" title={errorMessage}>
           {nasabah && (
             <>
-              Saldo tersedia: <span className="font-semibold tabular-nums">{formatRupiah(nasabah.saldo)}</span>
+              Saldo tersedia: <span className="font-semibold tabular-nums">{formatRupiah(saldoSaatIni)}</span>
             </>
           )}
         </Alert>
@@ -160,11 +180,10 @@ export function TarikForm({
           <Field label="Jumlah penarikan (Rp)" htmlFor="tarik-jumlah" required error={fieldErrors.jumlah?.join(", ")}>
             <Input
               id="tarik-jumlah"
-              type="number"
+              type="text"
               inputMode="numeric"
               required
-              min={1}
-              placeholder="contoh: 50000"
+              placeholder="contoh: 50000 atau 50.000"
               value={jumlah}
               onChange={(e) => setJumlah(e.target.value)}
               aria-invalid={fieldErrors.jumlah ? true : undefined}
