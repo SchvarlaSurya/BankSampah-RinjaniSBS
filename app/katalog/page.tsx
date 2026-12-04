@@ -20,7 +20,7 @@ export default async function PublicKatalogPage() {
       <header className="sticky top-0 z-40 border-b border-line bg-surface/95 backdrop-blur">
         <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6">
           <Link href="/" className="min-w-0 leading-tight">
-            <span className="block text-[0.6875rem] font-medium tracking-wide text-ink-muted uppercase">Bank Sampah</span>
+            <span className="block text-[0.6875rem] font-medium tracking-wide text-ink-muted uppercase">Bank Sampah Unit</span>
             <span className="block truncate font-semibold text-ink">SBS Rinjani</span>
           </Link>
           {sesi ? (

@@ -82,7 +82,7 @@ export default function LoginPage() {
               <LogoSbs varian="badge" className="w-20 sm:w-24 lg:w-28 shadow-md" priority />
             </div>
             <div>
-              <p className="text-xs font-semibold tracking-[0.2em] text-white/80 uppercase">Bank Sampah</p>
+              <p className="text-xs font-semibold tracking-[0.2em] text-white/80 uppercase">Bank Sampah Unit</p>
               <p className="font-display text-2xl leading-none font-bold tracking-wide uppercase sm:text-3xl lg:text-4xl text-white">
                 SBS Rinjani
               </p>
