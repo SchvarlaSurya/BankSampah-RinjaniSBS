@@ -53,7 +53,7 @@ export default async function AdminSearchPage({
 
       {errorMessage && <Alert tone="danger">{errorMessage}</Alert>}
 
-      <Card>
+      <Card id="hasil-pencarian">
         <div className="flex items-center justify-between border-b border-line px-5 py-3.5">
           <h2 className="text-sm font-semibold text-ink">Hasil pencarian</h2>
           <span className="text-sm text-ink-muted tabular-nums">{nasabahList.length} nasabah</span>

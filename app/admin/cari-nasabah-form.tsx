@@ -15,8 +15,17 @@ export function CariNasabahForm({ awal }: { awal: string }) {
   function cari(q: string) {
     const trimmed = q.trim();
     startTransition(() => {
-      router.replace(trimmed ? `/admin?q=${encodeURIComponent(trimmed)}` : "/admin");
+      router.replace(trimmed ? `/admin?q=${encodeURIComponent(trimmed)}` : "/admin", { scroll: false });
     });
+    if (trimmed.length >= 2 && typeof document !== "undefined") {
+      const target = document.getElementById("hasil-pencarian");
+      if (target) {
+        const rect = target.getBoundingClientRect();
+        if (rect.top < 0 || rect.top > window.innerHeight - 100) {
+          target.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      }
+    }
   }
 
   return (
