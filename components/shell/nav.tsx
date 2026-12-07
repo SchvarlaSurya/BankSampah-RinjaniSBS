@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { FileClock, FileSearch, LayoutDashboard, Search, Tag, Users } from "lucide-react";
+import { LogoSbs } from "@/components/shell/logo";
 import { cn } from "@/lib/utils";
 
 /**
@@ -56,15 +57,23 @@ export function NavSidebar({ items, akar }: { items: ItemNav[]; akar: string }) 
   );
 }
 
-/** Bottom navigation (HP & tablet). Semua item muat tanpa scroll horizontal. */
+/** Floating pill bottom navigation (HP & tablet). Semua item muat tanpa scroll horizontal. */
 export function NavBawah({ items, akar }: { items: ItemNav[]; akar: string }) {
   const pathname = usePathname();
   return (
     <nav
       aria-label="Menu utama"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface pb-[env(safe-area-inset-bottom)] lg:hidden"
+      className="fixed inset-x-3 bottom-[calc(0.75rem+env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-md items-center gap-1.5 rounded-full border border-line/90 bg-surface/95 p-1.5 shadow-lg backdrop-blur-md lg:hidden"
     >
-      <ul className="grid" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
+      <Link
+        href={akar}
+        aria-label="SBS Rinjani, ke beranda"
+        className="flex size-11 shrink-0 items-center justify-center rounded-full bg-brand-soft/60 p-1.5 ring-1 ring-line/60 transition-colors hover:bg-brand-soft"
+      >
+        <LogoSbs className="w-8" />
+      </Link>
+
+      <ul className="grid min-w-0 flex-1 gap-1" style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))` }}>
         {items.map(({ href, labelPendek, ikon }) => {
           const Ikon = IKON[ikon];
           const sedang = aktif(pathname, href, akar);
@@ -74,14 +83,20 @@ export function NavBawah({ items, akar }: { items: ItemNav[]; akar: string }) {
                 href={href}
                 aria-current={sedang ? "page" : undefined}
                 className={cn(
-                  "flex h-16 flex-col items-center justify-center gap-1 px-1 text-xs font-medium transition-colors duration-150",
-                  sedang ? "text-brand" : "text-ink-muted hover:text-ink",
+                  "relative flex h-11 flex-col items-center justify-center gap-0.5 rounded-full px-1 text-[0.6875rem] font-medium transition-colors duration-150",
+                  sedang
+                    ? "bg-[#174D2B] text-white shadow-xs"
+                    : "text-ink-muted hover:bg-surface-muted/80 hover:text-ink",
                 )}
               >
-                <span className={cn("flex h-7 w-12 items-center justify-center rounded-full", sedang && "bg-brand-soft")}>
-                  <Ikon className="size-5" strokeWidth={1.75} aria-hidden="true" />
-                </span>
-                <span className="max-w-full truncate">{labelPendek}</span>
+                <Ikon className="size-4 shrink-0" strokeWidth={sedang ? 2 : 1.75} aria-hidden="true" />
+                <span className="max-w-full truncate leading-none">{labelPendek}</span>
+                {sedang && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute bottom-1 h-1 w-1 rounded-full bg-[#F59E0B]"
+                  />
+                )}
               </Link>
             </li>
           );

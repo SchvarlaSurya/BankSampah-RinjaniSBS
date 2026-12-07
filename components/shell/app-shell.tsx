@@ -86,8 +86,30 @@ export function AppShell({
 
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-24 sm:px-6 lg:px-10 lg:pt-8 lg:pb-10">{children}</main>
 
-        <footer className="hidden border-t border-line px-10 py-4 text-center text-xs text-ink-muted lg:block">
-          Bank Sampah Rinjani SBS &copy; {new Date().getFullYear()}
+        <footer className="hidden border-t border-line px-10 py-4 text-xs text-ink-muted lg:flex lg:items-center lg:justify-between">
+          <span>Bank Sampah Unit SBS Rinjani &copy; {new Date().getFullYear()} · Layanan Warga RT 01–13</span>
+          <a
+            href="https://www.instagram.com/bsusbsrinjani/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 font-medium text-brand hover:text-brand-deep hover:underline"
+          >
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="size-3.5"
+              aria-hidden="true"
+            >
+              <rect width="20" height="20" x="2" y="2" rx="5" ry="5" />
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z" />
+              <line x1="17.5" x2="17.51" y1="6.5" y2="6.5" />
+            </svg>
+            <span>@bsusbsrinjani</span>
+          </a>
         </footer>
       </div>
 
