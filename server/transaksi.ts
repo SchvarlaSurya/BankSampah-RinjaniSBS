@@ -90,8 +90,10 @@ export async function muatTransaksiDetail(ids: string[], sesi: SesiServer): Prom
     if (bolehLihatFoto && b.tipe === "setor" && b.pathFoto) {
       try {
         const u = await fotoStorage().urlBertandatangan(b.pathFoto, UMUR_URL_FOTO_DETIK);
-        fotoUrl = u.url;
-        fotoUrlBerlakuHingga = u.berlakuHingga.toISOString();
+        if (u) {
+          fotoUrl = u.url;
+          fotoUrlBerlakuHingga = u.berlakuHingga.toISOString();
+        }
       } catch (err) {
         logServer("muatTransaksiDetail:fotoStorage", err);
       }

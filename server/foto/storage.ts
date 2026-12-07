@@ -13,7 +13,7 @@ export interface UrlFoto {
 export interface FotoStorage {
   simpan(path: string, data: Uint8Array, mime: string): Promise<void>;
   hapus(path: string): Promise<void>;
-  urlBertandatangan(path: string, detik: number): Promise<UrlFoto>;
+  urlBertandatangan(path: string, detik: number): Promise<UrlFoto | null>;
   /** Isi objek (untuk route yang mengecek sesi, mis. foto profil). */
   baca(path: string): Promise<Uint8Array>;
 }
