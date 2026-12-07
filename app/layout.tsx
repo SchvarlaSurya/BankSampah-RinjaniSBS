@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Barlow_Condensed, Inter } from "next/font/google";
+import { SwRegister } from "@/components/pwa/sw-register";
 import "./globals.css";
 
 // Dua keluarga font saja: Inter (UI & isi) dan Barlow Condensed (judul halaman publik,
@@ -33,7 +34,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id" className={`${inter.variable} ${barlowCondensed.variable}`}>
-      <body className="flex min-h-screen flex-col overflow-x-hidden">{children}</body>
+      <body className="flex min-h-screen flex-col overflow-x-hidden">
+        {children}
+        <SwRegister />
+      </body>
     </html>
   );
 }
