@@ -49,7 +49,23 @@ export function fotoStorageSupabase(opsi: { url: string; kunci: string; bucket: 
         headers: { ...header, "content-type": "application/json" },
         body: JSON.stringify({ expiresIn: detik }),
       });
-      await pastikan(res, "sign");
+      if (!res.ok) {
+        let detail = "";
+        try {
+          detail = await res.text();
+        } catch {
+          // abaikan jika pembacaan body gagal
+        }
+        // Objek tidak ditemukan (404 / NoSuchKey): kembalikan null secara aman tanpa menjatuhkan detail transaksi
+        if (
+          res.status === 404 ||
+          detail.includes('"statusCode":"404"') ||
+          detail.includes('"NoSuchKey"')
+        ) {
+          return null;
+        }
+        throw new Error(`Supabase Storage sign gagal: HTTP ${res.status}${detail ? ` - ${detail}` : ""}`);
+      }
       const { signedURL } = (await res.json()) as { signedURL: string };
       return { url: `${dasar}${signedURL}`, berlakuHingga: new Date(Date.now() + detik * 1000) };
     },

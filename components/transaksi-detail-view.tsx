@@ -99,7 +99,7 @@ export function TransaksiDetailView({
         </Card>
       )}
 
-      {tx.fotoUrl && (
+      {tx.tipe === "setor" && (
         <Card>
           <CardHeader
             title={
@@ -108,13 +108,29 @@ export function TransaksiDetailView({
                 Foto timbangan
               </span>
             }
-            description="Tautan foto berlaku singkat; muat ulang halaman bila foto tidak tampil."
+            description={
+              tx.fotoUrl
+                ? "Tautan foto berlaku singkat; muat ulang halaman bila foto tidak tampil."
+                : "Dokumentasi foto timbangan untuk transaksi ini tidak tersedia."
+            }
           />
           <div className="p-5 sm:p-6">
-            <a href={tx.fotoUrl} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-control border border-line">
-              {/* eslint-disable-next-line @next/next/no-img-element -- URL foto bertanda tangan berumur 5 menit; next/image tidak cocok. */}
-              <img src={tx.fotoUrl} alt={`Foto timbangan transaksi ${tx.id}`} className="max-h-[28rem] w-full bg-surface-muted object-contain" />
-            </a>
+            {tx.fotoUrl ? (
+              <a href={tx.fotoUrl} target="_blank" rel="noreferrer" className="block overflow-hidden rounded-control border border-line">
+                {/* eslint-disable-next-line @next/next/no-img-element -- URL foto bertanda tangan berumur 5 menit; next/image tidak cocok. */}
+                <img src={tx.fotoUrl} alt={`Foto timbangan transaksi ${tx.id}`} className="max-h-[28rem] w-full bg-surface-muted object-contain" />
+              </a>
+            ) : (
+              <div className="flex flex-col items-center justify-center gap-2 rounded-control border border-dashed border-line bg-surface-muted/60 px-6 py-10 text-center">
+                <span className="flex size-10 items-center justify-center rounded-full bg-surface text-ink-subtle ring-1 ring-line">
+                  <ImageIcon className="size-5" aria-hidden="true" />
+                </span>
+                <p className="text-sm font-medium text-ink">Foto tidak tersedia</p>
+                <p className="max-w-xs text-xs text-ink-muted">
+                  Transaksi ini dicatat tanpa lampiran foto timbangan atau file foto sudah tidak ada di penyimpanan.
+                </p>
+              </div>
+            )}
           </div>
         </Card>
       )}
