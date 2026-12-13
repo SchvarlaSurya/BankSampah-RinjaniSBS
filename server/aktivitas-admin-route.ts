@@ -78,14 +78,23 @@ function rahasiaCocok(diterima: string, harap: string): boolean {
 
 /** GET /api/cron/keepalive, header Authorization: Bearer <CRON_SECRET>. */
 export async function getKeepalive(req: Request): Promise<Response> {
-  if (!env.CRON_SECRET) return json(503, { code: "CRON_SECRET_BELUM_DISET" });
+  if (!env.CRON_SECRET) {
+    console.error("[keepalive] CRON_SECRET belum diset di environment.");
+    return json(503, { ok: false, code: "CRON_SECRET_BELUM_DISET" });
+  }
   const auth = req.headers.get("authorization") ?? "";
-  const token = auth.startsWith("Bearer ") ? auth.slice("Bearer ".length) : "";
-  if (!token || !rahasiaCocok(token, env.CRON_SECRET)) return json(401, { code: "TIDAK_DIIZINKAN" });
+  const token = auth.startsWith("Bearer ") ? auth.slice("Bearer ".length).trim() : "";
+  if (!token || !rahasiaCocok(token, env.CRON_SECRET)) {
+    return json(401, { ok: false, code: "TIDAK_DIIZINKAN" });
+  }
   try {
     return json(200, { ok: true, ...(await pingKeepalive()) });
   } catch (e) {
     logServer("keepalive", e);
-    return json(500, { code: "SERVER_ERROR" });
+    return json(500, {
+      ok: false,
+      code: "SERVER_ERROR",
+      detail: e instanceof Error ? e.message : "Database keepalive gagal",
+    });
   }
 }
