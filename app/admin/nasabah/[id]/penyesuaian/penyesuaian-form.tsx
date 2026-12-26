@@ -4,37 +4,39 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { actions } from "@/lib/api/actions";
 import { ERROR_MESSAGES, LIMIT, formatRupiah, type NasabahRingkas } from "@/contract";
-import { ArrowLeft, Loader2, Minus, Plus, Wallet } from "lucide-react";
+import { ArrowLeft, Loader2, Wallet } from "lucide-react";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { Alert } from "@/components/ui/feedback";
 import { PageHeader } from "@/components/ui/page";
 import { HasilTransaksi } from "@/components/hasil-transaksi";
-import { cn } from "@/lib/utils";
 
-type Arah = "tambah" | "kurangi";
+function parseSaldoBaru(raw: string): number | null {
+  const bersih = raw.trim().replace(/[\s.]/g, "");
+  if (!/^\d+$/.test(bersih)) return null;
+  const nilai = Number(bersih);
+  if (!Number.isSafeInteger(nilai) || nilai < 0) return null;
+  return nilai;
+}
 
 /**
- * Penyesuaian saldo (admin & super_admin): dicatat sebagai transaksi baru bertipe "penyesuaian"
- * dengan alasan wajib, bukan mengubah angka saldo. Data nasabah dari Server Component (page.tsx).
+ * Penyesuaian saldo (admin & super_admin): petugas cukup memasukkan saldo baru yang diinginkan,
+ * lalu sistem menghitung selisihnya dan mencatatnya sebagai transaksi baru bertipe "penyesuaian".
  */
 export function PenyesuaianForm({ customerId, nasabah }: { customerId: string; nasabah: NasabahRingkas }) {
   // UUID idempotensi dibuat sekali per form terbuka, dipakai ulang saat "coba lagi".
   const clientRequestIdRef = useRef<string>(crypto.randomUUID());
 
-  const [arah, setArah] = useState<Arah>("tambah");
-  const [jumlah, setJumlah] = useState("");
+  const [saldoBaruInput, setSaldoBaruInput] = useState("");
   const [alasan, setAlasan] = useState("");
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
   const [hasil, setHasil] = useState<{ saldoBaru: number; duplikat: boolean; jumlah: number } | null>(null);
 
-  const nilai = Number.parseInt(jumlah, 10);
-  const nilaiValid = Number.isInteger(nilai) && nilai > 0;
-  const bertanda = nilaiValid ? (arah === "tambah" ? nilai : -nilai) : 0;
-  const perkiraanSaldo = nasabah.saldo + bertanda;
+  const saldoBaru = parseSaldoBaru(saldoBaruInput);
+  const selisih = saldoBaru !== null ? saldoBaru - nasabah.saldo : 0;
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -42,12 +44,16 @@ export function PenyesuaianForm({ customerId, nasabah }: { customerId: string; n
     setErrorMessage(null);
     setFieldErrors({});
 
-    if (!nilaiValid) {
-      setErrorMessage("Masukkan jumlah penyesuaian yang valid (minimal Rp1).");
+    if (saldoBaru === null) {
+      setErrorMessage("Masukkan nominal saldo baru yang valid (bilangan bulat minimal Rp0).");
       return;
     }
-    if (perkiraanSaldo < 0) {
-      setErrorMessage(ERROR_MESSAGES.SALDO_TIDAK_CUKUP);
+    if (selisih === 0) {
+      setErrorMessage("Saldo baru sama dengan saldo saat ini. Tidak ada perubahan yang perlu disimpan.");
+      return;
+    }
+    if (Math.abs(selisih) > LIMIT.MAKS_TARIK_RUPIAH) {
+      setErrorMessage(`Selisih penyesuaian maksimal ${formatRupiah(LIMIT.MAKS_TARIK_RUPIAH)}.`);
       return;
     }
 
@@ -55,7 +61,7 @@ export function PenyesuaianForm({ customerId, nasabah }: { customerId: string; n
     try {
       const res = await actions.sesuaikanSaldo({
         customerId,
-        jumlah: bertanda,
+        jumlah: selisih,
         alasan,
         clientRequestId: clientRequestIdRef.current,
       });
@@ -132,48 +138,34 @@ export function PenyesuaianForm({ customerId, nasabah }: { customerId: string; n
 
       <Card className="p-5 sm:p-6">
         <form onSubmit={handleSubmit} className="space-y-5">
-          <div className="grid grid-cols-2 gap-2 rounded-control bg-surface-muted p-1 ring-1 ring-line ring-inset" role="radiogroup" aria-label="Jenis penyesuaian">
-            {(["tambah", "kurangi"] as const).map((a) => (
-              <button
-                key={a}
-                type="button"
-                role="radio"
-                aria-checked={arah === a}
-                onClick={() => setArah(a)}
-                className={cn(
-                  "flex h-10 items-center justify-center gap-2 rounded-[6px] text-sm font-semibold transition-colors duration-150",
-                  arah === a ? "bg-surface text-ink shadow-card ring-1 ring-line" : "text-ink-muted hover:text-ink",
-                )}
-              >
-                {a === "tambah" ? <Plus className="size-4" /> : <Minus className="size-4" />}
-                {a === "tambah" ? "Tambah saldo" : "Kurangi saldo"}
-              </button>
-            ))}
-          </div>
-
           <Field
-            label="Jumlah (Rp)"
-            htmlFor="jumlah"
+            label="Saldo baru (Rp)"
+            htmlFor="saldo-baru"
             required
             error={fieldErrors.jumlah?.join(", ")}
             hint={
-              nilaiValid ? (
-                <span className={perkiraanSaldo < 0 ? "text-danger-fg" : undefined}>
-                  Perkiraan saldo setelahnya: <span className="font-semibold tabular-nums">{formatRupiah(perkiraanSaldo)}</span>
-                </span>
+              saldoBaru !== null ? (
+                selisih === 0 ? (
+                  <span className="text-ink-muted">Saldo baru sama dengan saldo saat ini.</span>
+                ) : (
+                  <span>
+                    Selisih penyesuaian:{" "}
+                    <span className={selisih > 0 ? "font-semibold text-brand tabular-nums" : "font-semibold text-danger-fg tabular-nums"}>
+                      {selisih > 0 ? `+${formatRupiah(selisih)}` : `-${formatRupiah(Math.abs(selisih))}`}
+                    </span>
+                  </span>
+                )
               ) : undefined
             }
           >
             <Input
-              id="jumlah"
-              type="number"
+              id="saldo-baru"
+              type="text"
               inputMode="numeric"
               required
-              min={1}
-              max={LIMIT.MAKS_TARIK_RUPIAH}
-              placeholder="contoh: 25000"
-              value={jumlah}
-              onChange={(e) => setJumlah(e.target.value)}
+              placeholder="contoh: 0 atau 25000"
+              value={saldoBaruInput}
+              onChange={(e) => setSaldoBaruInput(e.target.value)}
               aria-invalid={fieldErrors.jumlah ? true : undefined}
               className="tabular-nums"
             />
